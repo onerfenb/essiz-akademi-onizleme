@@ -35,8 +35,33 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c096","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "2830837729" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+
+// Uygulama, güvenli alanın içindeki #app kutusunda çalışır: iPhone'da
+// çentik, saat ve ev çizgisinin altında kalan yerleri sayfanın zemini
+// (index.html) doldurur. Açılış ekranı ilk kare çizilince kalkar.
+(function () {
+  var splash = document.getElementById('splash');
+
+  function hideSplash() {
+    if (!splash) return;
+    splash.classList.add('done');
+    var gone = splash;
+    splash = null;
+    setTimeout(function () {
+      if (gone.parentNode) gone.parentNode.removeChild(gone);
+    }, 600);
   }
-});
+
+  window.addEventListener('flutter-first-frame', hideSplash, { once: true });
+
+  _flutter.loader.load({
+    onEntrypointLoaded: async function (engineInitializer) {
+      if (window.essizSplash) window.essizSplash.step(2);
+      var appRunner = await engineInitializer.initializeEngine({
+        hostElement: document.getElementById('app'),
+      });
+      if (window.essizSplash) window.essizSplash.step(3);
+      await appRunner.runApp();
+    },
+  });
+})();

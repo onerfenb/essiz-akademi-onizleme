@@ -1,47 +1,187 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
   <meta name="robots" content="noindex, nofollow">
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/essiz-akademi-onizleme/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description"
+        content="Eşsiz Akademi: 6–9 yaş için akıl yürütme bulmacaları.">
+  <meta name="theme-color" content="#1FD6C4">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iPhone ve Android ana ekranı -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="bilsem">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>bilsem</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Eşsiz Akademi">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="splash/essiz.png" as="image">
+  <!-- Yükleme süresini kısaltır: çizim motoru (CanvasKit) Google'ın
+       sunucusundan gelir; uygulama betiği hemen istenir. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" href="main.dart.js" as="script">
+
+  <title>Eşsiz Akademi</title>
+
+  <style>
+    @font-face {
+      font-family: 'Baloo2Splash';
+      src: url('assets/assets/fonts/Baloo2-800.ttf') format('truetype');
+      font-display: swap;
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      /* Çentik, saat ve ev çizgisinin altını uygulamanın zemini doldurur. */
+      background: #1FD6C4;
+      background: linear-gradient(135deg, #1FD6C4 0%, #2FB6E6 50%, #2A6BF0 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #app {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      right: env(safe-area-inset-right, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: env(safe-area-inset-left, 0px);
+    }
+
+    /* Açılış ekranı: Flutter yüklenirken Eşsiz el sallar. */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-family: 'Baloo2Splash', 'Trebuchet MS', system-ui, sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, #1FD6C4 0%, #2FB6E6 50%, #2A6BF0 100%);
+      transition: opacity 0.5s ease;
+    }
+    #splash.done { opacity: 0; pointer-events: none; }
+    #splash .stage { position: relative; width: 200px; height: 225px; }
+    #splash .shadow {
+      position: absolute; left: 44px; right: 44px; bottom: -6px; height: 16px;
+      border-radius: 50%; background: rgba(43, 22, 110, 0.25);
+      animation: shadow 1.4s ease-in-out infinite;
+    }
+    #splash img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      animation: hop 1.4s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+    #splash h1 {
+      margin: 6px 0 0; font-size: 40px; font-weight: 800; letter-spacing: 0.5px;
+      text-shadow: 0 3px 0 rgba(43, 22, 110, 0.35);
+    }
+    #splash .line {
+      min-height: 26px; margin: 0; font-size: 19px; color: #17134A;
+      transition: opacity 0.35s ease;
+    }
+    #splash .bar {
+      width: 220px; height: 14px; border-radius: 7px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 2px 3px rgba(43, 22, 110, 0.2);
+    }
+    #splash .fill {
+      height: 100%; width: 8%; border-radius: 7px;
+      background: linear-gradient(90deg, #FFCB2E, #FF8A1F);
+      transition: width 0.8s ease;
+    }
+    #splash .dots span {
+      display: inline-block; width: 10px; height: 10px; margin: 0 4px;
+      border-radius: 50%; background: #fff;
+      animation: dot 1.2s ease-in-out infinite;
+    }
+    #splash .dots span:nth-child(2) { animation-delay: 0.2s; background: #FFCB2E; }
+    #splash .dots span:nth-child(3) { animation-delay: 0.4s; background: #9566F2; }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      12% { transform: translateY(0) scale(1.06, 0.94); }
+      45% { transform: translateY(-26px) scale(0.97, 1.03); }
+      80% { transform: translateY(0) scale(1.04, 0.96); }
+    }
+    @keyframes shadow {
+      0%, 100% { transform: scaleX(1); opacity: 1; }
+      45% { transform: scaleX(0.7); opacity: 0.5; }
+    }
+    @keyframes dot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #splash img, #splash .shadow, #splash .dots span { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="app"></div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="splash" role="status" aria-live="polite">
+    <div class="stage">
+      <div class="shadow"></div>
+      <img src="splash/essiz.png" alt="Eşsiz el sallıyor" width="200" height="225">
+    </div>
+    <h1>Eşsiz Akademi</h1>
+    <p class="line" id="splash-line">Eşsiz çoraplarını çekiyor…</p>
+    <div class="bar" aria-hidden="true"><div class="fill" id="splash-fill"></div></div>
+    <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+
+  <script>
+    // Açılış sözleri sırayla değişir; çubuk yükleme adımlarıyla dolar ve
+    // beklerken de yavaşça ilerler (hiç durmuş görünmesin).
+    (function () {
+      var lines = [
+        'Eşsiz çoraplarını çekiyor…',
+        'Bulmacalar diziliyor…',
+        'Şekiller renklerini seçiyor…',
+        'Küpler üst üste konuyor…',
+        'Az kaldı!'
+      ];
+      var line = document.getElementById('splash-line');
+      var fill = document.getElementById('splash-fill');
+      var i = 0;
+      var shown = 8;
+      var floor = 8;
+      function set(p) {
+        shown = Math.max(shown, Math.min(p, 96));
+        fill.style.width = shown + '%';
+      }
+      var lineTimer = setInterval(function () {
+        i = Math.min(i + 1, lines.length - 1);
+        line.style.opacity = 0;
+        setTimeout(function () {
+          line.textContent = lines[i];
+          line.style.opacity = 1;
+        }, 350);
+        if (i === lines.length - 1) clearInterval(lineTimer);
+      }, 1800);
+      var creep = setInterval(function () {
+        floor = Math.min(floor + 3, 85);
+        set(floor);
+      }, 700);
+      window.essizSplash = {
+        step: function (n) { set([8, 30, 65, 88][n] || 96); }
+      };
+      window.addEventListener('flutter-first-frame', function () {
+        clearInterval(lineTimer);
+        clearInterval(creep);
+        set(100);
+        fill.style.width = '100%';
+      }, { once: true });
+      set(15);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
