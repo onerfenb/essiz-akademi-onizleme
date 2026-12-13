@@ -55,6 +55,8 @@ _flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c0
   window.addEventListener('flutter-first-frame', hideSplash, { once: true });
 
   _flutter.loader.load({
+    // Motor (CanvasKit) kendi sunucumuzdan gelir: çevrimdışı açılabilsin.
+    config: { canvasKitBaseUrl: 'canvaskit/' },
     onEntrypointLoaded: async function (engineInitializer) {
       if (window.essizSplash) window.essizSplash.step(2);
       var appRunner = await engineInitializer.initializeEngine({
@@ -64,4 +66,27 @@ _flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c0
       await appRunner.runApp();
     },
   });
+
+  // Çevrimdışı önbellek (web/sw.js). İlk kare çizildikten sonra kaydolur ki
+  // açılışı yavaşlatmasın. Yeni sürüm beklemede kalır, sonraki açılışta
+  // etkinleşir. Sorun olursa: tarayıcı konsolunda
+  //   navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()))
+  //   caches.keys().then(k => k.forEach(x => caches.delete(x)))
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('flutter-first-frame', function () {
+      navigator.serviceWorker
+        .register(new URL('sw.js', document.baseURI).toString())
+        .then(function () { return navigator.serviceWorker.ready; })
+        .then(function (reg) {
+          var worker = navigator.serviceWorker.controller || reg.active;
+          if (!worker) return;
+          var scope = reg.scope;
+          var urls = performance.getEntriesByType('resource')
+            .map(function (e) { return e.name; })
+            .filter(function (u) { return u.indexOf(scope) === 0; });
+          worker.postMessage({ type: 'warm', urls: urls });
+        })
+        .catch(function (e) { console.warn('sw kaydı olmadı', e); });
+    }, { once: true });
+  }
 })();
