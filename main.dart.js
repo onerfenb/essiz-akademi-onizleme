@@ -62099,7 +62099,7 @@ a_(){return new A.L0()}}
 A.L0.prototype={
 gkZ(){var s=this.d,r=this.f
 A:{if(r instanceof A.f9){s=A.PR(r.c)+" s\u0131n\u0131f! Hadi ba\u015flayal\u0131m."
-break A}if(0===s){s="Merhaba! Ben E\u015fsiz. E\u015fimi kaybettim, ad\u0131m ondan E\u015fsiz! Birlikte bulmaca \xe7\xf6zelim mi?"
+break A}if(0===s){s="Merhaba! Ben E\u015fsiz. Birlikte bulmaca \xe7\xf6zelim mi?"
 break A}s="Ka\xe7\u0131nc\u0131 s\u0131n\u0131ftas\u0131n? Birinci mi, ikinci mi, \xfc\xe7\xfcnc\xfc m\xfc? Kendi s\u0131n\u0131f\u0131na dokun."
 break A}return s},
 aq(){this.aF()
